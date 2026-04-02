@@ -1,0 +1,5 @@
+{
+	"name": "devcontainer",
+	"image": "mcr.microsoft.com/devcontainers/go:1.23",
+	"forwardPorts": [8080]
+}

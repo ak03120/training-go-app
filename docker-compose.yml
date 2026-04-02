@@ -1,0 +1,44 @@
+services:
+  # dev:
+  #   image: mcr.microsoft.com/devcontainers/base:noble
+  #   build:
+  #     context: .
+  #     args:
+  #       HOME: ${HOME}
+  #   volumes:
+  #     - .:/workspace/
+  #     - ~/.ssh:/${HOME}/.ssh/
+  #   tty: true
+  #   network_mode: host
+  app:
+    image: registry.gitlab.com/ak03120/go-app:latest
+    build:
+      context: .
+      args:
+        HOME: ${HOME}
+    entrypoint:
+      - ./goapp
+      - --port=8080
+      - --ip=0.0.0.0
+      - --loglevel=info
+    tty: true
+    network_mode: host
+  keycloak:
+    image: keycloak/keycloak:26.2
+    command:
+      - start-dev
+    ports:
+      - "18080:8080"
+  db:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: db_user
+      POSTGRES_PASSWORD: db_password
+      POSTGRES_DB: my_db
+    volumes:
+      - volume-db:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+volumes:
+  volume-db:

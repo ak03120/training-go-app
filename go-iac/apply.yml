@@ -1,0 +1,92 @@
+apiVersion: v1
+data:
+  .dockerconfigjson: ...
+kind: Secret
+metadata:
+  name: cred-ak03120
+  namespace: ittraining
+type: kubernetes.io/dockerconfigjson
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: go-ak03120
+  namespace: ittraining
+  labels:
+    app: go-ak03120
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: go-ak03120
+  template:
+    metadata:
+      labels:
+        app: go-ak03120
+        sidecar.istio.io/inject: "true"
+        auto-auth.ak03120/enabled: "true"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/scheme: "http"
+        prometheus.io/path: "/metrics"
+        prometheus.io/interval: "60s"
+        prometheus.io/timeout: "10s"
+
+    spec:
+      imagePullSecrets:
+      - name: cred-ak03120
+      containers:
+        - name: go-ak03120
+          image: registry.gitlab.com/ak03120/go-app:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+
+
+              cpu: 50m
+              memory: 32Mi
+            limits:
+
+
+              cpu: 100m
+              memory: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: go-ak03120
+  namespace: ittraining
+spec:
+  selector:
+    app: go-ak03120
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: virtual-service-ak03120
+  namespace: ittraining
+spec:
+
+
+  hosts:
+    - "go-ak03120.example.com"
+  gateways:
+    - istio-system/ingressgateway
+  http:
+    - match:
+        - uri:
+            prefix: /
+      route:
+        - destination:
+
+            host: go-ak03120.example.svc.cluster.local
+            port:
+              number: 8080
