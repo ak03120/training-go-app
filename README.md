@@ -6,7 +6,7 @@
 
 IaCに関する説明は、IaCのリポジトリをご覧ください。
 
-IaCのリポジトリ：https://github.com/ak03120/go-iac
+IaCのリポジトリ：https://github.com/ak03120/training-go-app/tree/main/go-iac
 
 ## 開発環境構築手順
 
